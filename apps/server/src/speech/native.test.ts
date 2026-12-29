@@ -265,15 +265,18 @@ it("uses bounded offline chunks for a native streaming model without opening a s
 });
 
 it.each([
-  { deviceType: "gpu", live: true },
-  { deviceType: "cpu", live: false },
+  { arch: "cohere_v2", deviceType: "gpu", timestamps: "none", live: true },
+  { arch: "cohere_v2", deviceType: "cpu", timestamps: "none", live: false },
+  { arch: "parakeet", deviceType: "gpu", timestamps: "token", live: true },
+  { arch: "parakeet", deviceType: "cpu", timestamps: "token", live: false },
+  { arch: "parakeet", deviceType: "gpu", timestamps: "none", live: false },
 ])(
-  "hears Cohere live by repeating the phrase only on a $deviceType",
-  async ({ deviceType, live }) => {
+  "$arch without its own stream repeats the phrase on a $deviceType with $timestamps times: $live",
+  async ({ arch, deviceType, timestamps, live }) => {
     const moduleUrl = `data:text/javascript,${encodeURIComponent(`
     export const TranscribeModel = { load: async () => ({
-      arch: "cohere_v2", device: { deviceType: "${deviceType}" },
-      capabilities: { supportsStreaming: false, maxAudioMs: 0 },
+      arch: "${arch}", device: { deviceType: "${deviceType}" },
+      capabilities: { supportsStreaming: false, maxAudioMs: 0, maxTimestampKind: "${timestamps}" },
       supports: () => false,
       createSession: () => ({
         dispose() {},
