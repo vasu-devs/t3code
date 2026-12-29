@@ -226,6 +226,8 @@ process.on("message", async (message) => {
       rehears =
         model.device?.deviceType === "gpu" &&
         ((model.capabilities.supportsStreaming && model.accepts?.({ kind: "parakeet_buffered" })) ||
+          (model.arch === "parakeet" &&
+            ["word", "token"].includes(model.capabilities.maxTimestampKind)) ||
           model.arch === "cohere_v2")
           ? { nThreads: Math.min(4, message.nThreads) }
           : undefined;
